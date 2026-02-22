@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>ভাইরাল ভিডিও জোন</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* স্টাইল সেকশন */
+    :root { --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%); --card-bg: #ffffff; --bg-color: #f0f2f5; --text-dark: #2d3436; --text-light: #636e72; --accent-color: #e84393; }
+    * {box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;}
+    body { font-family: 'Poppins', 'Hind Siliguri', sans-serif; background: var(--bg-color); min-height: 100vh; padding: 15px; color: var(--text-dark); }
+    .header { text-align: center; margin-bottom: 25px; padding: 15px 0; }
+    .header h1 { font-size: 24px; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; letter-spacing: 0.5px; }
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; max-width: 1280px; margin: 0 auto; padding-bottom: 50px; }
+    
+    .video-card { background: var(--card-bg); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); transition: all 0.3s; cursor: pointer; position: relative; border: 1px solid rgba(255,255,255,0.8); }
+    .video-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.1); }
+    .thumbnail { position: relative; width: 100%; padding-top: 56.25%; overflow: hidden; background: #000; }
+    .thumbnail img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .video-card:hover .thumbnail img.static-thumb { transform: scale(1.05); }
+    .thumbnail img.gif-player { display: none; filter: blur(5px) brightness(0.8); transform: scale(1.1); }
+    .play-btn-wrapper { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 55px; height: 55px; background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(4px); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.4); transition: all 0.3s ease; z-index: 2; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    .play-btn-wrapper i { color: white; font-size: 20px; margin-left: 4px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+    .video-card:hover .play-btn-wrapper { background: var(--accent-color); transform: translate(-50%, -50%) scale(1.1); border-color: var(--accent-color); }
+    .duration-badge { position: absolute; bottom: 10px; right: 10px; background: rgba(0, 0, 0, 0.75); color: white; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; backdrop-filter: blur(2px); z-index: 3; }
+    .video-info { padding: 15px; }
+    .video-title { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--text-dark); margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 42px; }
+    .meta-tags { display: flex; justify-content: space-between; align-items: center; }
+    .meta-pill { display: flex; align-items: center; gap: 6px; background: #f1f3f5; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; color: var(--text-light); box-shadow: inset 0 1px 3px rgba(0,0,0,0.05); transition: all 0.2s; }
+    .meta-pill i { color: #764ba2; font-size: 11px; }
+    .upload-time { font-size: 12px; color: #95a5a6; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+    .card-loader { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 10; display: none; }
+    .spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .ad-card { background: #fff; border: 2px dashed #e0e0e0; border-radius: 16px; display: flex; justify-content: center; align-items: center; min-height: 280px; overflow: hidden; }
+    
+    /* Popup Styles */
+    .popup-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); z-index: 1000; display: none; opacity: 0; transition: opacity 0.3s; }
+    .popup-box { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9); width: 90%; max-width: 380px; background: white; border-radius: 20px; padding: 30px 25px; text-align: center; z-index: 1001; display: none; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); opacity: 0; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .popup-icon { width: 60px; height: 60px; background: #ffeaa7; color: #fdcb6e; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 15px; }
+    .popup-box h3 { font-size: 18px; color: var(--text-dark); margin-bottom: 8px; }
+    .popup-box p { font-size: 13px; color: var(--text-light); margin-bottom: 25px; line-height: 1.5; }
+    .popup-actions { display: flex; flex-direction: column; gap: 10px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; transition: transform 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-login { background: var(--primary-gradient); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+    .btn-signup { background: #fff; color: #764ba2; border: 2px solid #764ba2; }
+    .btn-cancel { background: #fff; color: #ff7675; margin-top: 5px; font-size: 13px; }
+    .show-popup .popup-overlay { display: block; opacity: 1; }
+    .show-popup .popup-box { display: block; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>ভাইরাল ভিডিও জোন 🔥</h1>
+</div>
+
+<div class="video-grid" id="mainGrid">
+  <div style="text-align:center; grid-column:1/-1; padding:50px;">
+    <div class="spinner" style="border-color:#764ba2; border-top-color:transparent; margin:0 auto;"></div>
+    <p style="margin-top:15px; color:#636e72;">ভিডিও লোড হচ্ছে...</p>
+  </div>
+</div>
+
+<div id="popupContainer">
+    <div class="popup-overlay" onclick="closePopup()"></div>
+    <div class="popup-box">
+        <div class="popup-icon"><i class="fas fa-lock"></i></div>
+        <h3>ভিডিওটি লক করা হয়েছে</h3>
+        <p>এই ভিডিওটি ১৮+ ক্যাটাগরির অন্তর্ভুক্ত। সম্পূর্ণ ভিডিওটি দেখার জন্য আপনাকে লগইন অথবা সাইন আপ করতে হবে।</p>
+        <div class="popup-actions">
+            <button class="btn btn-login" onclick="openLink('login')"><i class="fas fa-sign-in-alt"></i> লগইন করুন</button>
+            <button class="btn btn-signup" onclick="openLink('signup')"><i class="fas fa-user-plus"></i> সাইন আপ করুন</button>
+            <button class="btn btn-cancel" onclick="openLink('target')">এখন না, বাতিল করুন</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+  // ✅ আপনার কনফিগারেশন
+  const firebaseConfig = {
+    apiKey: "AIzaSyBlRY15dg5BAsgWgLf7u2liQs4pFngZxz4",
+    authDomain: "newtaskbot.firebaseapp.com",
+    projectId: "newtaskbot",
+    storageBucket: "newtaskbot.firebasestorage.app",
+    messagingSenderId: "367409983642",
+    appId: "1:367409983642:web:1d46dc2e03b892aca8af23",
+    databaseURL: "https://newtaskbot-default-rtdb.firebaseio.com"
+  };
+
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // গ্লোবাল ভেরিয়েবল
+    let LINKS = { login: "https://google.com", signup: "https://google.com", target: "https://google.com" };
+    let IN_FEED_AD_CODE = "";
+    let AD_FREQUENCY = 4;
+    
+    // 🔥 ১. ভিডিও লোড ফাংশন (স্বাধীনভাবে রান করবে)
+    function loadVideosSafe() {
+        console.log("Fetching videos...");
+        
+        db.ref('videos').orderByChild('timestamp').once('value')
+        .then((snapshot) => {
+            const grid = document.getElementById('mainGrid');
+            
+            if(snapshot.exists()){
+                let videoList = [];
+                snapshot.forEach(c => {
+                    const val = c.val();
+                    // খালি ডাটা আটকাবে
+                    if(val && val.title) {
+                        videoList.push(val);
+                    }
+                });
+                videoList.reverse();
+
+                if(videoList.length === 0) {
+                     grid.innerHTML = "<p style='text-align:center; grid-column:1/-1; padding:20px;'>ভিডিও ফোল্ডার আছে, কিন্তু কোনো সঠিক ভিডিও পাওয়া যায়নি।</p>";
+                     return;
+                }
+
+                let html = "";
+                videoList.forEach((v, index) => {
+                    const gifSrc = v.gif || v.thumbnail;
+                    html += `
+                    <div class="video-card" onclick="playVideo(this, '${gifSrc}')">
+                      <div class="thumbnail">
+                        <img class="static-thumb" src="${v.thumbnail}" loading="lazy" alt="thumb" onerror="this.src='https://via.placeholder.com/300?text=Error'">
+                        <img class="gif-player" src="" alt="preview">
+                        <div class="play-btn-wrapper"><i class="fas fa-play"></i></div>
+                        <div class="card-loader"><div class="spinner"></div></div>
+                        <div class="duration-badge">${v.duration}</div>
+                      </div>
+                      <div class="video-info">
+                        <h3 class="video-title">${v.title}</h3>
+                        <div class="meta-tags">
+                            <div class="meta-pill"><i class="fas fa-eye"></i> ${v.views}</div>
+                            <div class="upload-time"><i class="far fa-clock"></i> ${v.time}</div>
+                        </div>
+                      </div>
+                    </div>`;
+
+                    if(IN_FEED_AD_CODE && (index + 1) % AD_FREQUENCY === 0) {
+                        html += `<div class="ad-card"><div class="ad-content">${IN_FEED_AD_CODE}</div></div>`;
+                    }
+                });
+                
+                grid.innerHTML = html;
+                
+                // ব্যানার অ্যাড রান করার চেষ্টা
+                try {
+                    grid.querySelectorAll("script").forEach(oldScript => {
+                        const newScript = document.createElement("script");
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                        oldScript.parentNode.replaceChild(newScript, oldScript);
+                    });
+                } catch(e) { console.error("Banner Ad Error:", e); }
+
+            } else {
+                grid.innerHTML = "<p style='text-align:center; grid-column:1/-1; padding:20px;'>ডাটাবেসে কোনো ভিডিও পাওয়া যায়নি। (Database Empty)</p>";
+            }
+        })
+        .catch(error => {
+            console.error("Firebase Error:", error);
+            // যদি এরর হয়, শুধু কনসোলে দেখাবে। ইউজারকে কিছু দেখাবে না।
+            // document.getElementById('mainGrid').innerHTML = `<p style="color:red; text-align:center; padding:20px;">ডাটা লোড সমস্যা।</p>`;
+        });
+    }
+
+    // 🔥 ২. সাইট সেটিংস লোড
+    db.ref('siteConfig').on('value', (snap) => {
+        const config = snap.val();
+        if(config) {
+            if(config.loginLink) LINKS.login = config.loginLink;
+            if(config.signupLink) LINKS.signup = config.signupLink;
+            if(config.targetLink) LINKS.target = config.targetLink;
+            if(config.adCode) IN_FEED_AD_CODE = config.adCode;
+            if(config.adFreq) AD_FREQUENCY = parseInt(config.adFreq);
+
+            if(config.headScripts) {
+                try {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = config.headScripts;
+                    tempDiv.querySelectorAll('script').forEach(oldScript => {
+                        if(!document.head.innerHTML.includes(oldScript.src)) {
+                            const newScript = document.createElement('script');
+                            Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                            if (oldScript.innerHTML) newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                            document.head.appendChild(newScript);
+                        }
+                    });
+                } catch(e) { console.error("Head Script Error:", e); }
+            }
+        }
+    });
+
+    // 🔥 ৩. ভিডিও লোড কল করা
+    loadVideosSafe();
+
+    // প্লেয়ার লজিক
+    window.playVideo = function(card, gifUrl) {
+        const loader = card.querySelector('.card-loader');
+        const staticThumb = card.querySelector('.static-thumb');
+        const gifPlayer = card.querySelector('.gif-player');
+        const playBtn = card.querySelector('.play-btn-wrapper');
+
+        playBtn.style.opacity = '0';
+        loader.style.display = 'flex';
+
+        setTimeout(() => {
+            loader.style.display = 'none';
+            staticThumb.style.opacity = '0';
+            gifPlayer.src = gifUrl;
+            gifPlayer.style.display = 'block';
+        }, 1500);
+
+        setTimeout(() => {
+            document.getElementById('popupContainer').classList.add('show-popup');
+        }, 5000);
+    };
+
+    window.closePopup = function() {
+        document.getElementById('popupContainer').classList.remove('show-popup');
+    };
+
+    window.openLink = function(type) {
+        const link = LINKS[type] || "https://google.com";
+        window.open(link, '_blank');
+        closePopup();
+    };
+
+  } catch (error) {
+      alert("Main Script Error: " + error.message);
+  }
+</script>
+</body>
+</html>
